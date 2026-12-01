@@ -51,9 +51,9 @@ const PATH_TOOLS: Record<string, true> = {
 	eval: true,
 };
 
-/** A shell or code token that looks like a path: `~/…`, `/…`, `./…`, `../…`, or a sensitive file name. */
+/** A shell or code token that looks like a path: `~/…`, `/…`, `./…`, `../…`, `C:\…`, or a sensitive file name. */
 const PATH_TOKEN =
-	/(?:~|\.{1,2})?\/[^\s'"`;|&()<>]+|\b\.env(?:\.[\w.-]+)?\b|\b[^\s'"`;|&()<>,/\\]+\.(?:pem|key|crt|pfx|p12|jks|keystore)\b/gi;
+	/(?:[A-Za-z]:[\\/]|~[\\/]|\.{1,2}[\\/]|\/)[^\s'"`;|&()<>]+|\b\.env(?:\.[\w.-]+)?\b|\b[^\s'"`;|&()<>,]+\.(?:pem|key|crt|pfx|p12|jks|keystore)\b/gi;
 
 const DEFAULT_RULES: DenyRule[] = [
 	"~/.aws",
