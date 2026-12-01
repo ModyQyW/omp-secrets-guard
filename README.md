@@ -53,6 +53,8 @@ The file `rules.json` holds the rules. A rule without `*` is a folder: the folde
 
 Edit `rules.json` in the installed package to change the rules. OMP reloads the file when it changes.
 
+`omp plugin upgrade` replaces the installed package, and your edit with it. To keep your rules across upgrades, write them to your own file and set `OMP_SECRETS_GUARD_RULES` to its path. The variable replaces the bundled list completely.
+
 ## What is checked
 
 The plugin checks the arguments of `read`, `write`, `edit`, `grep`, `glob`, `find`, `ast_edit`, `lsp`, `bash` and `eval`.

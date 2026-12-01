@@ -9,7 +9,7 @@
   },
   "metadata": {
     "description": "Blocks OMP's tools from credential paths, in every approval mode.",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "pluginRoot": "."
   },
   "plugins": [
@@ -17,7 +17,7 @@
       "name": "secrets-guard",
       "source": "./",
       "description": "Denies read, write, edit, grep, glob, find, ast_edit, lsp, bash and eval calls that touch .env files, private keys, certificates, credentials files, secrets folders, ~/.aws, ~/.ssh, ~/.gnupg and ~/.config/gh.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": {
         "name": "Qiwei Wu",
         "email": "wurui.dev@gmail.com"

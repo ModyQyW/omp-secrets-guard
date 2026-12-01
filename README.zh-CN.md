@@ -53,6 +53,8 @@ omp plugin install secrets-guard@omp-secrets-guard
 
 修改已安装包内的 `rules.json` 即可改规则。文件变化后 OMP 重新加载。
 
+`omp plugin upgrade` 会替换已安装的包，你的修改一并丢失。要让规则跨升级保留，把规则写进你自己的文件，再把 `OMP_SECRETS_GUARD_RULES` 设成该文件路径。该变量完全替换内置列表。
+
 ## 检查范围
 
 插件检查以下工具的调用参数：`read`、`write`、`edit`、`grep`、`glob`、`find`、`ast_edit`、`lsp`、`bash`、`eval`。

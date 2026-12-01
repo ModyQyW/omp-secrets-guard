@@ -26,6 +26,7 @@ import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 
 /** A deny rule as read from `rules.json`: a `~`/absolute folder prefix, or a glob with `*`. */
 type DenyRule = string;
@@ -129,16 +130,26 @@ function compile(rules: DenyRule[], cwd: string): CompiledRule[] {
 	return out;
 }
 
-/** Rules from `rules.json` beside this module, else the built-in list. */
-function loadRules(): RulesFile {
-	const file = new URL("../rules.json", import.meta.url);
+/**
+ * The rules file: `$OMP_SECRETS_GUARD_RULES` when set, else `rules.json` beside
+ * this module. An installed package is replaced on upgrade, so a user who edits
+ * its `rules.json` loses the edit; point the variable at a file you own instead.
+ */
+function rulesFile(): string {
+	const override = process.env.OMP_SECRETS_GUARD_RULES;
+	return override !== undefined && override.trim().length > 0
+		? path.resolve(override.trim())
+		: fileURLToPath(new URL("../rules.json", import.meta.url));
+}
+
+function loadRules(file: string): DenyRule[] {
 	try {
 		const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as Partial<RulesFile>;
-		if (!Array.isArray(parsed.deny) || parsed.deny.length === 0) return { deny: DEFAULT_RULES };
-		return { deny: parsed.deny };
+		if (Array.isArray(parsed.deny) && parsed.deny.length > 0) return parsed.deny;
 	} catch {
-		return { deny: DEFAULT_RULES };
+		// Missing or malformed: the built-in list still guards the common paths.
 	}
+	return DEFAULT_RULES;
 }
 
 function candidatePaths(input: Record<string, unknown>): string[] {
@@ -156,10 +167,10 @@ function candidatePaths(input: Record<string, unknown>): string[] {
 }
 
 export default function (pi: ExtensionAPI) {
-	let cached: { fileMtimeMs: number; rules: CompiledRule[] } | undefined;
+	let cached: { file: string; mtimeMs: number; rules: CompiledRule[] } | undefined;
 
 	const rulesFor = (cwd: string): CompiledRule[] => {
-		const file = new URL("../rules.json", import.meta.url);
+		const file = rulesFile();
 		const mtimeMs = (() => {
 			try {
 				return fs.statSync(file).mtimeMs;
@@ -167,9 +178,9 @@ export default function (pi: ExtensionAPI) {
 				return 0;
 			}
 		})();
-		if (cached?.fileMtimeMs === mtimeMs) return cached.rules;
-		const rules = compile(loadRules().deny, cwd);
-		cached = { fileMtimeMs: mtimeMs, rules };
+		if (cached?.file === file && cached.mtimeMs === mtimeMs) return cached.rules;
+		const rules = compile(loadRules(file), cwd);
+		cached = { file, mtimeMs, rules };
 		return rules;
 	};
 

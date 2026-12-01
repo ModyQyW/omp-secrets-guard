@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import * as fs from "node:fs";
 import * as os from "node:os";
+import * as path from "node:path";
 import extension from "../src/index.ts";
 
 const HOME = os.homedir();
@@ -82,5 +84,35 @@ describe("deny rules", () => {
 		const result = check("read", { path: "~/.ssh/id_ed25519" });
 		expect(result?.reason).toContain("ssh");
 		expect(result?.reason).toContain("~/.ssh/id_ed25519");
+	});
+});
+
+describe("rules file", () => {
+	test("OMP_SECRETS_GUARD_RULES replaces the bundled rules", () => {
+		const dir = fs.mkdtempSync(path.join(os.tmpdir(), "guard-"));
+		const file = path.join(dir, "rules.json");
+		fs.writeFileSync(file, JSON.stringify({ deny: ["/tmp/custom-deny"] }));
+		process.env.OMP_SECRETS_GUARD_RULES = file;
+		try {
+			expect(check("read", { path: "/tmp/custom-deny/secret" })?.block).toBe(true);
+			// The bundled list is gone while the override is active.
+			expect(check("read", { path: "~/.ssh/id_ed25519" })).toBeUndefined();
+		} finally {
+			delete process.env.OMP_SECRETS_GUARD_RULES;
+			fs.rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
+	test("a malformed rules file falls back to the built-in list", () => {
+		const dir = fs.mkdtempSync(path.join(os.tmpdir(), "guard-"));
+		const file = path.join(dir, "rules.json");
+		fs.writeFileSync(file, "{not json");
+		process.env.OMP_SECRETS_GUARD_RULES = file;
+		try {
+			expect(check("read", { path: "~/.ssh/id_ed25519" })?.block).toBe(true);
+		} finally {
+			delete process.env.OMP_SECRETS_GUARD_RULES;
+			fs.rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });
