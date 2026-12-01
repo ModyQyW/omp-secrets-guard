@@ -86,3 +86,13 @@ The test file `test/index.test.ts` shows each rule and each allowed case.
 ## License
 
 MIT
+
+## Release
+
+`release-it` bumps the version, writes `CHANGELOG.md`, commits, tags and pushes. The pushed `v*` tag starts the release workflow, which publishes to npm with provenance and creates the GitHub release.
+
+```bash
+bun run release
+```
+
+The workflow needs the repository secret `NPM_TOKEN` (an npm granular access token with publish rights).

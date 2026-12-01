@@ -86,3 +86,13 @@ bun test
 ## 许可证
 
 MIT
+
+## 发布
+
+`release-it` 提升版本号、写 `CHANGELOG.md`、提交、打标签并推送。推送的 `v*` 标签启动发布流程，流程向 npm 发布并附带 provenance，然后创建 GitHub Release。
+
+```bash
+bun run release
+```
+
+发布流程需要仓库 secret `NPM_TOKEN`（具有发布权限的 npm granular access token）。
