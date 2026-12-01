@@ -75,10 +75,13 @@ const DEFAULT_RULES: DenyRule[] = [
 	"**/credentials*",
 ];
 
-/** Expand `~`, resolve `..`, and drop a trailing separator, so two spellings of one folder compare equal. */
+/**
+ * Expand `~`, resolve `..`, drop a trailing separator, and use `/` as the
+ * separator everywhere: rules are written with `/`, Windows paths are not.
+ */
 function normalize(raw: string, cwd: string): string {
 	const expanded = raw === "~" ? os.homedir() : raw.startsWith("~/") ? path.join(os.homedir(), raw.slice(2)) : raw;
-	return path.resolve(cwd, expanded);
+	return path.resolve(cwd, expanded).replace(/\\/g, "/").replace(/(.)\/+$/, "$1");
 }
 
 /**
@@ -102,7 +105,7 @@ function globToRegExp(glob: string): RegExp {
 }
 
 function isUnder(candidate: string, root: string): boolean {
-	return candidate === root || candidate.startsWith(`${root}${path.sep}`);
+	return candidate === root || candidate.startsWith(`${root}/`);
 }
 
 interface CompiledRule {

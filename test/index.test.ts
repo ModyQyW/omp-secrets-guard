@@ -85,6 +85,14 @@ describe("deny rules", () => {
 		expect(result?.reason).toContain("ssh");
 		expect(result?.reason).toContain("~/.ssh/id_ed25519");
 	});
+
+	// Windows is the only platform whose paths use `\`; on POSIX a backslash is a
+	// normal character, so there is nothing to normalize.
+	test.skipIf(path.sep !== "\\")("backslash separators are normalized", () => {
+		const windowsStyle = `${HOME}\\.ssh\\config`;
+		expect(check("read", { path: windowsStyle })?.block).toBe(true);
+		expect(check("bash", { command: `type ${windowsStyle}` })?.block).toBe(true);
+	});
 });
 
 describe("rules file", () => {
