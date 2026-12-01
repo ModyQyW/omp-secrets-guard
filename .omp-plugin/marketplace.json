@@ -1,0 +1,32 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "omp-secrets-guard",
+  "description": "Blocks OMP's tools from credential paths, in every approval mode.",
+  "owner": {
+    "name": "Qiwei Wu",
+    "email": "wurui.dev@gmail.com",
+    "url": "https://github.com/ModyQyW"
+  },
+  "metadata": {
+    "description": "Blocks OMP's tools from credential paths, in every approval mode.",
+    "version": "0.1.0",
+    "pluginRoot": "."
+  },
+  "plugins": [
+    {
+      "name": "secrets-guard",
+      "source": "./",
+      "description": "Denies read, write, edit, grep, glob, find, ast_edit, lsp, bash and eval calls that touch .env files, private keys, certificates, credentials files, secrets folders, ~/.aws, ~/.ssh, ~/.gnupg and ~/.config/gh.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Qiwei Wu",
+        "email": "wurui.dev@gmail.com"
+      },
+      "homepage": "https://github.com/ModyQyW/omp-secrets-guard",
+      "repository": "https://github.com/ModyQyW/omp-secrets-guard",
+      "license": "MIT",
+      "keywords": ["secrets", "security", "deny"],
+      "category": "security"
+    }
+  ]
+}

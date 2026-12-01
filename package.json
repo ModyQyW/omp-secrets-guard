@@ -1,0 +1,38 @@
+{
+  "name": "omp-secrets-guard",
+  "version": "0.1.0",
+  "description": "Blocks OMP's read, write, edit, grep, glob, find, ast_edit, lsp, bash and eval calls from touching credential paths, with Claude Code deny-rule semantics and no approval escape.",
+  "type": "module",
+  "private": false,
+  "keywords": ["omp-package", "omp-plugin", "secrets", "security", "deny"],
+  "author": {
+    "name": "Qiwei Wu",
+    "email": "wurui.dev@gmail.com",
+    "url": "https://github.com/ModyQyW"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/ModyQyW/omp-secrets-guard",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ModyQyW/omp-secrets-guard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ModyQyW/omp-secrets-guard/issues"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": ["src", "rules.json", "README.md", "README.zh-CN.md", "LICENSE"],
+  "omp": {
+    "extensions": ["./src/index.ts"],
+    "name": "Secrets Guard",
+    "description": "Holds OMP's tools off credential files, in every approval mode."
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "engines": {
+    "bun": ">=1.4.4"
+  }
+}

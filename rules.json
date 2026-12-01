@@ -1,0 +1,21 @@
+{
+  "deny": [
+    "~/.aws",
+    "~/.ssh",
+    "~/.gnupg",
+    "~/.config/gh",
+    "**/.env",
+    "**/.env.local",
+    "**/.env.prod",
+    "**/.env.prod.local",
+    "**/.env.production",
+    "**/.env.production.local",
+    "**/.env.staging",
+    "**/.env.staging.local",
+    "**/secrets/**",
+    "**/*.pem",
+    "**/*.key",
+    "**/*.crt",
+    "**/credentials*"
+  ]
+}
