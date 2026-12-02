@@ -19,29 +19,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+      - uses: voidzero-dev/setup-vp@1.22.0
         with:
-          bun-version: latest
+          cache: true
+          run-install: true
 
-      - name: Install
-        run: bun install --frozen-lockfile
+      - run: vpr test
 
-      - name: Test
-        run: bun test
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          registry-url: https://registry.npmjs.org
-
-      - name: Publish to npm
-        run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Create GitHub Release
-        run: npx changelogithub
+      - run: vpx changelogithub
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - run: vp pm publish --access public
+

@@ -3,7 +3,7 @@
   "name": "omp-secrets-guard",
   "description": "Blocks OMP's tools from credential paths, in every approval mode.",
   "owner": {
-    "name": "Qiwei Wu",
+    "name": "Rui Wu",
     "email": "wurui.dev@gmail.com",
     "url": "https://github.com/ModyQyW"
   },
@@ -17,7 +17,7 @@
       "source": "./",
       "description": "Denies read, write, edit, grep, glob, find, ast_edit, lsp, bash and eval calls that touch .env files, private keys, certificates, credentials files, secrets folders, ~/.aws, ~/.ssh, ~/.gnupg and ~/.config/gh.",
       "author": {
-        "name": "Qiwei Wu",
+        "name": "Rui Wu",
         "email": "wurui.dev@gmail.com"
       },
       "homepage": "https://github.com/ModyQyW/omp-secrets-guard",

@@ -31,17 +31,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+      - uses: voidzero-dev/setup-vp@1.22.0
         with:
-          bun-version: latest
-
-      - name: Install
-        run: bun install --frozen-lockfile
+          cache: true
+          run-install: true
 
       - name: Test
-        run: bun test
-
-      - name: Check the published package contents
-        run: npm pack --dry-run
-        if: matrix.os == 'ubuntu-latest'
+        run: vpr test

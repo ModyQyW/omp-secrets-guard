@@ -1,6 +1,6 @@
 # omp-secrets-guard
 
-[中文](README.zh-CN.md)
+English | [简体中文](README.zh-CN.md)
 
 Blocks OMP's tools from reading credential files. The block needs no approval and no confirmation. It works in every approval mode, `yolo` included.
 

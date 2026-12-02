@@ -1,6 +1,6 @@
 # omp-secrets-guard
 
-[English](README.md)
+[English](README.md) | 简体中文
 
 本插件阻止 OMP 的工具读取凭据文件。阻止不需要审批，也不接受确认。所有审批模式都生效，包括 `yolo`。
 
