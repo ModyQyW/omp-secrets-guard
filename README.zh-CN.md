@@ -15,6 +15,20 @@ OMP 自带两种保护方式，各有缺口：
 
 ## 安装
 
+安装 npm 包：
+
+```bash
+omp plugin install omp-secrets-guard
+```
+
+要固定版本，请写明版本号：
+
+```bash
+omp plugin install omp-secrets-guard@0.1.3
+```
+
+也可以从 GitHub 安装：
+
 ```bash
 omp plugin install github:ModyQyW/omp-secrets-guard
 ```
@@ -27,6 +41,8 @@ omp plugin install secrets-guard@omp-secrets-guard
 ```
 
 安装后必须新开一个 OMP 会话。
+
+`omp plugin upgrade` 安装最新版本。
 
 ## 默认规则
 

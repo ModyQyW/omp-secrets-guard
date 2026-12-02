@@ -15,11 +15,25 @@ This plugin adds path rules that refuse. One match refuses one call.
 
 ## Install
 
+Install the npm package:
+
+```bash
+omp plugin install omp-secrets-guard
+```
+
+To stay on one version, name it:
+
+```bash
+omp plugin install omp-secrets-guard@0.1.3
+```
+
+You can install from GitHub instead:
+
 ```bash
 omp plugin install github:ModyQyW/omp-secrets-guard
 ```
 
-You can add the marketplace first:
+You can also add the marketplace first:
 
 ```bash
 omp plugin marketplace add ModyQyW/omp-secrets-guard
@@ -27,6 +41,8 @@ omp plugin install secrets-guard@omp-secrets-guard
 ```
 
 Start a new OMP session after the install.
+
+`omp plugin upgrade` installs the newest version.
 
 ## Default rules
 
