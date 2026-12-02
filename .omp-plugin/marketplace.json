@@ -1,21 +1,21 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "omp-secrets-guard",
-  "description": "Blocks OMP's tools from credential paths, in every approval mode.",
+  "description": "Refuses OMP tool calls that touch credential files, in every approval mode.",
   "owner": {
     "name": "Rui Wu",
     "email": "wurui.dev@gmail.com",
     "url": "https://github.com/ModyQyW"
   },
   "metadata": {
-    "description": "Blocks OMP's tools from credential paths, in every approval mode.",
+    "description": "Refuses OMP tool calls that touch credential files, in every approval mode.",
     "pluginRoot": "."
   },
   "plugins": [
     {
       "name": "secrets-guard",
       "source": "./",
-      "description": "Denies read, write, edit, grep, glob, find, ast_edit, lsp, bash and eval calls that touch .env files, private keys, certificates, credentials files, secrets folders, ~/.aws, ~/.ssh, ~/.gnupg and ~/.config/gh.",
+      "description": "Refuses read, write, edit, grep, glob, find, ast_grep, ast_edit, lsp, bash and eval calls that touch .env files, private keys, certificates, credentials files, secrets folders, ~/.aws, ~/.ssh, ~/.gnupg, ~/.config/gh, ~/.config/gcloud, ~/.kube and ~/.docker.",
       "author": {
         "name": "Rui Wu",
         "email": "wurui.dev@gmail.com"

@@ -2,16 +2,16 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Blocks OMP's tools from reading credential files. The block needs no approval and no confirmation. It works in every approval mode, `yolo` included.
+This plugin stops OMP tools from reading credential files. A match refuses the call. No approval mode can override the refusal, and `yolo` is no exception.
 
-This is why the plugin exists. OMP has two built-in ways to hold tools off secrets:
+OMP has two built-in protections against secrets. Each one has a limit:
 
-| Built-in | Limits |
+| Built-in | Limit |
 | --- | --- |
-| `tools.restrictedFolders` | Takes folders only. A file pattern such as `**/.env` has no folder to name. It asks for approval. It does not refuse. |
-| `tools.approval.read: deny` | Denies the whole `read` tool. It cannot name a path. |
+| `tools.restrictedFolders` | Accepts folders only. A file pattern such as `**/.env` has no folder to name. It asks for approval and does not refuse. |
+| `tools.approval.read: deny` | Denies the complete `read` tool. It cannot name a path. |
 
-This plugin adds path rules with refuse semantics. One match = one refused call.
+This plugin adds path rules that refuse. One match refuses one call.
 
 ## Install
 
@@ -19,18 +19,18 @@ This plugin adds path rules with refuse semantics. One match = one refused call.
 omp plugin install github:ModyQyW/omp-secrets-guard
 ```
 
-Or add the marketplace first:
+You can add the marketplace first:
 
 ```bash
 omp plugin marketplace add ModyQyW/omp-secrets-guard
 omp plugin install secrets-guard@omp-secrets-guard
 ```
 
-You must start a new OMP session after install.
+Start a new OMP session after the install.
 
 ## Default rules
 
-The file `rules.json` holds the rules. A rule without `*` is a folder: the folder and all files below it. A rule with `*` is a path glob. `**/` means any depth.
+`rules.json` holds the rules. A rule without `*` is a folder. The rule covers the folder and all files below it. A rule with `*` is a path glob. `**/` means any depth.
 
 ```json
 [
@@ -38,28 +38,57 @@ The file `rules.json` holds the rules. A rule without `*` is a folder: the folde
   "~/.ssh",
   "~/.gnupg",
   "~/.config/gh",
+  "~/.config/gcloud",
+  "~/.kube",
+  "~/.docker",
+  "**/.npmrc",
+  "**/.netrc",
+  "**/.pypirc",
+  "**/.git-credentials",
+  "**/.pgpass",
   "**/.env",
   "**/.env.local",
   "**/.env.prod",
+  "**/.env.prod.local",
   "**/.env.production",
+  "**/.env.production.local",
   "**/.env.staging",
+  "**/.env.staging.local",
+  "**/.env.development",
+  "**/.env.development.local",
+  "**/.env.vault",
+  "**/.env.bak",
+  "**/.env.old",
+  "**/.envrc",
+  "**/secrets",
   "**/secrets/**",
+  "**/credentials*",
+  "**/credentials/**",
   "**/*.pem",
   "**/*.key",
   "**/*.crt",
-  "**/credentials*"
+  "**/*.pfx",
+  "**/*.p12",
+  "**/*.jks",
+  "**/*.keystore"
 ]
 ```
 
-Edit `rules.json` in the installed package to change the rules. OMP reloads the file when it changes.
+You can edit `rules.json` in the installed package. OMP reloads the file when it changes.
 
-`omp plugin upgrade` replaces the installed package, and your edit with it. To keep your rules across upgrades, write them to your own file and set `OMP_SECRETS_GUARD_RULES` to its path. The variable replaces the bundled list completely.
+`omp plugin upgrade` replaces the installed package. It also replaces your edit. To keep your rules across upgrades, write your rules to your own file and set `OMP_SECRETS_GUARD_RULES` to its path. The variable replaces the bundled list completely.
 
 ## What is checked
 
-The plugin checks the arguments of `read`, `write`, `edit`, `grep`, `glob`, `find`, `ast_edit`, `lsp`, `bash` and `eval`.
+The plugin checks these tools: `read`, `write`, `edit`, `grep`, `glob`, `find`, `ast_grep`, `ast_edit`, `lsp`, `bash` and `eval`.
 
-For the first eight tools, it checks the path arguments. For `bash` and `eval`, it scans the command text for tokens that look like paths. This scan is a heuristic. It can refuse a command that only mentions a path. It cannot promise to find every path a program builds at run time.
+For the filesystem tools, the plugin checks each path argument. A path argument can be one string or a list of strings. `read` also accepts a `file:` URL, and the plugin unwraps that URL first.
+
+For `bash` and `eval`, the plugin splits the command or code into words. A word is suspect when it contains a separator or names a credential file. The plugin then checks each suspect word as a path. This step is a heuristic. If a program builds a path at run time, the plugin does not see the path.
+
+The plugin does not check text that a tool writes but never reads. Examples are `content`, `old_string`, `new_string` and a `grep` pattern. A document can name `.env` without a refusal. A `glob` pattern is the exception: that pattern selects files, so the plugin checks it.
+
+The plugin expands `~`, `$HOME`, `${HOME}` and `$PWD` before the comparison. It also resolves `..` and accepts `\` as a separator.
 
 A match gives this error:
 
@@ -70,10 +99,12 @@ Secrets guard refuses in every approval mode; edit rules.json to change it.
 
 ## Limits
 
-- Paths are compared after `~` expansion and `..` normalization. Symlinks are not resolved. A symlink outside a denied folder can point into it.
-- `bash` and `eval` are checked by scanning text. A path assembled at run time is not seen.
+- The plugin does not resolve symlinks. A symlink outside a denied folder can point into the folder.
+- The plugin does not see a path that a program builds at run time.
+- On macOS and Windows, the filesystem ignores letter case. There, the plugin compares folder names without letter case, so `~/.SSH` matches `~/.ssh`.
 - The plugin checks tool calls from the main agent and from subagents.
-- A user who edits `rules.json` or removes the plugin can lift the block. This protects against model mistakes, not against the operator.
+- The plugin does not check MCP tools or custom tools. Such a tool can read a credential file.
+- A user can lift the block. To lift the block, the user edits `rules.json` or removes the plugin. The plugin protects against model mistakes, not against the operator.
 
 ## Development
 
@@ -81,7 +112,7 @@ Secrets guard refuses in every approval mode; edit rules.json to change it.
 bun test
 ```
 
-The test file `test/index.test.ts` shows each rule and each allowed case.
+`test/index.test.ts` shows each rule and each allowed case.
 
 ## License
 
@@ -89,10 +120,10 @@ MIT
 
 ## Release
 
-`release-it` bumps the version, writes `CHANGELOG.md`, commits, tags and pushes. The pushed `v*` tag starts the release workflow, which publishes to npm with provenance and creates the GitHub release.
+`release-it` does these steps: it increments the version, writes `CHANGELOG.md`, commits, tags and pushes. The pushed `v*` tag starts the release workflow. The workflow publishes the package to npm and creates the GitHub release.
 
 ```bash
 bun run release
 ```
 
-The workflow needs the repository secret `NPM_TOKEN` (an npm granular access token with publish rights).
+The workflow needs the repository secret `NPM_TOKEN`. Use an npm granular access token with publish rights.

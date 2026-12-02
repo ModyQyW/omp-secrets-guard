@@ -1,7 +1,7 @@
 {
   "name": "omp-secrets-guard",
   "version": "0.1.1",
-  "description": "Blocks OMP's read, write, edit, grep, glob, find, ast_edit, lsp, bash and eval calls from touching credential paths, with Claude Code deny-rule semantics and no approval escape.",
+  "description": "Blocks OMP's read, write, edit, grep, glob, find, ast_grep, ast_edit, lsp, bash and eval calls from touching credential paths, with Claude Code deny-rule semantics and a refusal that no approval mode overrides.",
   "type": "module",
   "private": false,
   "keywords": [
@@ -41,7 +41,7 @@
       "./src/index.ts"
     ],
     "name": "Secrets Guard",
-    "description": "Holds OMP's tools off credential files, in every approval mode."
+    "description": "Refuses OMP tool calls that touch credential files, in every approval mode."
   },
   "scripts": {
     "test": "bun test",
